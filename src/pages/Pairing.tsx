@@ -12,6 +12,23 @@ import CryptoJS from 'crypto-js';
 import { Layout } from "../components/Layout";
 import { ReceiverData } from "../types";
 
+// Shows the organizer's notes with each " | " part on its own line and web addresses as clickable links.
+function LinkedText({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/\s*\|\s*/).map((line, i) => (
+        <p key={i}>
+          {line.split(/(https?:\/\/[^\s]+)/g).map((part, j) =>
+            /^https?:\/\//.test(part)
+              ? <a key={j} href={part} target="_blank" rel="noopener noreferrer" className="text-blue-600 underline break-all">{part.includes("docs.google.com/spreadsheets") ? "Open the wishlist sheet" : part}</a>
+              : <span key={j}>{part}</span>
+          )}
+        </p>
+      ))}
+    </>
+  );
+}
+
 async function loadPairing(searchParams: URLSearchParams): Promise<[string, ReceiverData]> {
   // Legacy pairings, not generated anymore; remove after 2025-01-01
   if (searchParams.has(`name`) && searchParams.has(`key`) && searchParams.has(`pairing`)) {
@@ -110,7 +127,7 @@ export function Pairing() {
                   </div>
                   <div className="space-y-2">
                     {assignment[1].hint && <p>{assignment[1].hint}</p>}
-                    {instructions && <p>{instructions}</p>}
+                    {instructions && <LinkedText text={instructions}/>}
                   </div>
                 </div>
               )}
